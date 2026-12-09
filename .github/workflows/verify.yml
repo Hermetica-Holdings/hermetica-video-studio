@@ -27,3 +27,7 @@ jobs:
           name: verified-photo-film
           path: build/smoke/
           if-no-files-found: error
+      - name: Generate an actual portrait animation on CPU
+        run: |
+          uv run hermetica-video animate src/hermetica_video/assets/web/motion-source.jpg --motion portrait --out build/portrait.mp4
+          uv run python tests/inspect_portrait.py build/portrait.mp4

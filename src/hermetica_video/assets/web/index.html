@@ -7,6 +7,7 @@
     <title>Hermetica Video Studio</title>
     <link rel="stylesheet" href="/assets/studio.css" />
     <script defer src="/assets/studio.js"></script>
+    <script defer src="/assets/motion.js"></script>
   </head>
   <body>
     <header class="mast">
@@ -22,10 +23,16 @@
       >
     </header>
     <main>
+      <nav class="studio-tools" aria-label="Studio tools">
+        <a id="film-tab" href="#film" aria-current="page">Film editor</a>
+        <a id="animate-tab" href="#animate">Animate a photo</a>
+      </nav>
       <div class="page-title">
         <div>
-          <h1>Film editor</h1>
-          <p>Turn your photographs and script into a narrated film.</p>
+          <h1 id="studio-title">Film editor</h1>
+          <p id="studio-intro">
+            Turn your photographs and script into a narrated film.
+          </p>
         </div>
         <span class="local"><i></i> Runs on your device</span>
       </div>
@@ -77,6 +84,16 @@
               >
             </button>
             <ol id="media-list" aria-label="Media in film order"></ol>
+            <div id="photo-motion-row" hidden>
+              <label for="photo_motion">Motion for uploaded photos</label>
+              <select id="photo_motion" name="photo_motion">
+                <option value="camera">Camera zoom</option>
+                <option value="portrait">Portrait · turn and blink</option>
+                <option value="water">Water · rippling surface</option>
+                <option value="brush">Motion brush · centre sway</option>
+              </select>
+              <p id="film-motion-note" class="hint"></p>
+            </div>
             <p class="hint" id="media-hint">
               With one photo per paragraph, each photo follows its own passage.
             </p>
@@ -193,6 +210,165 @@
           </section>
         </div>
       </form>
+      <form id="motion-form" class="desk" hidden>
+        <div class="inputs">
+          <section class="panel">
+            <div class="section-head">
+              <h2>Source photo</h2>
+              <button type="button" id="motion-example" class="link">
+                Use sample photo
+              </button>
+            </div>
+            <input
+              id="motion-picker"
+              type="file"
+              hidden
+              accept="image/jpeg,image/png,image/webp,image/tiff,image/heic,image/heif,.heic,.heif"
+            />
+            <button type="button" id="motion-drop" class="drop">
+              <span class="add" aria-hidden="true">＋</span
+              ><span
+                ><strong id="motion-filename">Choose a photo</strong
+                ><small>Drop a picture here or browse your device</small></span
+              >
+            </button>
+          </section>
+          <section class="panel">
+            <div class="section-head"><h2>Movement</h2></div>
+            <label for="motion-mode">Animate</label>
+            <select id="motion-mode">
+              <option value="portrait">Portrait · turn and blink</option>
+              <option value="water">Water · rippling surface</option>
+              <option value="brush">Motion brush · move an area</option>
+            </select>
+            <div id="portrait-controls">
+              <label for="motion-crop">Face framing</label>
+              <select id="motion-crop">
+                <option value="auto">Find the main face</option>
+                <option value="center">
+                  Centre crop · face fills the photo
+                </option>
+              </select>
+              <p class="hint">
+                Use a front-facing person, painted portrait or human-shaped
+                statue. The first portrait render downloads 538 MB of open
+                models.
+              </p>
+            </div>
+            <div id="water-controls" hidden>
+              <label for="waterline"
+                >Waterline
+                <output id="waterline-value" for="waterline">55%</output></label
+              >
+              <input
+                type="range"
+                id="waterline"
+                min="5"
+                max="95"
+                step="1"
+                value="55"
+              />
+              <p class="hint">
+                Place the line at the top of the water. Everything below it will
+                ripple.
+              </p>
+            </div>
+            <div id="brush-controls" hidden>
+              <label for="brush-radius"
+                >Brush radius
+                <output id="brush-size" for="brush-radius">24%</output></label
+              >
+              <input
+                type="range"
+                id="brush-radius"
+                min="5"
+                max="50"
+                value="24"
+              />
+              <p class="hint">
+                Drag an arrow on the photo from the part you want to move to its
+                destination. For keyboard control, tab to the photo and use the
+                arrow keys to move the tip. Hold Shift to move the start.
+              </p>
+            </div>
+            <div class="two">
+              <div>
+                <label for="motion-length">Clip length</label
+                ><select id="motion-length">
+                  <option value="2">2 seconds</option>
+                  <option value="4" selected>4 seconds</option>
+                  <option value="6">6 seconds</option>
+                  <option value="8">8 seconds</option>
+                </select>
+              </div>
+              <div>
+                <label for="motion-quality">Resolution</label
+                ><select id="motion-quality">
+                  <option value="preview">480p · Draft</option>
+                  <option value="720p" selected>720p · HD</option>
+                  <option value="1080p">1080p · Full HD</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" id="make-animation" class="render">
+              Animate photo <span aria-hidden="true">↗</span>
+            </button>
+            <p class="hint">
+              Exports a silent MP4 that loops. Add it to the film editor for
+              narration and music.
+            </p>
+            <p id="motion-feedback" role="status" aria-live="polite"></p>
+            <progress
+              id="motion-progress"
+              hidden
+              max="1"
+              value="0"
+              aria-label="Animation progress"
+            ></progress>
+          </section>
+        </div>
+        <div class="output">
+          <section class="monitor">
+            <div class="monitor-head">
+              <h2>Preview</h2>
+              <span id="motion-label">Sample animation</span>
+            </div>
+            <video
+              id="motion-player"
+              playsinline
+              controls
+              muted
+              loop
+              preload="metadata"
+              poster="/assets/motion-poster.jpg"
+              aria-label="Animation preview"
+            >
+              <source src="/assets/motion-sample.mp4" type="video/mp4" />
+            </video>
+            <canvas
+              id="motion-canvas"
+              width="960"
+              height="540"
+              hidden
+              tabindex="0"
+              role="img"
+              aria-label="Selected source photograph and motion controls"
+            ></canvas>
+            <div class="monitor-foot">
+              <span id="motion-caption"
+                >Head of a God · The Met Open Access</span
+              ><span>16∶9</span>
+            </div>
+          </section>
+          <div id="motion-result" class="panel" hidden>
+            <div class="section-head"><h2>Your animation</h2></div>
+            <a class="main-download" id="motion-download">Download MP4 ↓</a>
+            <button type="button" class="link" id="motion-to-film">
+              Add to my film →
+            </button>
+          </div>
+        </div>
+      </form>
     </main>
     <footer>
       <span>Hermetica Video Studio</span>
@@ -207,7 +383,8 @@
             target="_blank"
             rel="noreferrer"
             >Full credits ↗</a
-          > ·
+          >
+          ·
           <a
             href="https://github.com/Hermetica-Holdings/hermetica-video-studio/releases/download/v0.1.0/Every-God-Needs-a-Human.mp4"
             target="_blank"
