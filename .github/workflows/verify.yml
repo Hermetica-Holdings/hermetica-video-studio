@@ -1,0 +1,29 @@
+name: Verify the video studio
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check src tests && uv run ruff format --check src tests
+      - run: uv run pytest -q
+      - name: Render real speech with two photographs
+        run: |
+          uv run hermetica-video render examples/first-film.txt --title "A small film" --media src/hermetica_video/assets/media/stele.jpg src/hermetica_video/assets/media/bridge.jpg --style photos --quality preview --burn-captions --out build/smoke
+          uv run python tests/inspect_export.py build/smoke
+      - name: Keep the verified example
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-photo-film
+          path: build/smoke/
+          if-no-files-found: error

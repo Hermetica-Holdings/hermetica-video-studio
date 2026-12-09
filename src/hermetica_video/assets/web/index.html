@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f3eb" />
+    <title>Hermetica Video Studio</title>
+    <link rel="stylesheet" href="/assets/studio.css" />
+    <script defer src="/assets/studio.js"></script>
+  </head>
+  <body>
+    <header class="mast">
+      <a class="brand" href="/" aria-label="Hermetica Video Studio home"
+        ><span class="brandmark" aria-hidden="true">◒</span><b>Hermetica</b
+        ><span class="brand-tail">Video Studio</span></a
+      ><a
+        class="source"
+        href="https://github.com/Hermetica-Holdings/hermetica-video-studio"
+        target="_blank"
+        rel="noreferrer"
+        >Source code ↗</a
+      >
+    </header>
+    <main>
+      <div class="page-title">
+        <div>
+          <h1>Film editor</h1>
+          <p>Turn your photographs and script into a narrated film.</p>
+        </div>
+        <span class="local"><i></i> Runs on your device</span>
+      </div>
+      <form id="editor" class="desk">
+        <div class="inputs">
+          <section class="panel script-panel">
+            <div class="section-head">
+              <h2>Script</h2>
+              <button type="button" id="example" class="link">
+                Use example
+              </button>
+            </div>
+            <label for="title">Film title</label
+            ><input
+              id="title"
+              name="title"
+              maxlength="180"
+              required
+              placeholder="Your film title"
+            />
+            <label for="script">Narration</label
+            ><textarea
+              id="script"
+              name="script"
+              required
+              spellcheck="true"
+              placeholder="Paste the whole script. Separate paragraphs to mark new passages."
+            ></textarea>
+            <div class="counter">
+              <span id="words">0 words</span><span id="estimate"></span>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="section-head">
+              <h2>Photos &amp; footage</h2>
+              <span class="optional">Optional</span>
+            </div>
+            <input
+              id="picker"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/tiff,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm,.m4v"
+              multiple
+            />
+            <button id="drop" type="button" class="drop">
+              <span class="add" aria-hidden="true">＋</span
+              ><span
+                ><strong>Add photos or clips</strong
+                ><small>Drop files here or browse your device</small></span
+              >
+            </button>
+            <ol id="media-list" aria-label="Media in film order"></ol>
+            <p class="hint" id="media-hint">
+              With one photo per paragraph, each photo follows its own passage.
+            </p>
+          </section>
+        </div>
+        <div class="output">
+          <section class="monitor">
+            <div class="monitor-head">
+              <h2>Preview</h2>
+              <span id="preview-label">Sample excerpt</span>
+            </div>
+            <video
+              id="player"
+              controls
+              playsinline
+              preload="metadata"
+              poster="/assets/poster.jpg"
+              aria-label="Film preview"
+            >
+              <source src="/assets/preview.mp4" type="video/mp4" />
+            </video>
+            <div class="monitor-foot">
+              <span id="monitor-title">Every God Needs a Human</span
+              ><span>16∶9</span>
+            </div>
+          </section>
+          <section class="panel settings">
+            <div class="section-head"><h2>Render settings</h2></div>
+            <div class="two">
+              <div>
+                <label for="style">Visual style</label
+                ><select id="style" name="style">
+                  <option value="cinematic">Archive cinema</option>
+                  <option value="photos">Photo essay</option>
+                  <option value="illustrated">Generated illustrations</option>
+                </select>
+              </div>
+              <div>
+                <label for="voice">Narrator</label
+                ><select id="voice" name="voice">
+                  <option value="bf_emma">Emma · UK English</option>
+                  <option value="bm_george">George · UK English</option>
+                  <option value="af_heart">Heart · US English</option>
+                  <option value="am_michael">Michael · US English</option>
+                </select>
+              </div>
+            </div>
+            <div class="two">
+              <div>
+                <label for="quality">Resolution</label
+                ><select id="quality" name="quality">
+                  <option value="preview">480p · draft</option>
+                  <option value="720p">720p · HD</option>
+                  <option selected value="1080p">1080p · Full HD</option>
+                  <option value="2160p">2160p · 4K</option>
+                </select>
+              </div>
+              <div>
+                <label for="speed">Speaking pace</label
+                ><select id="speed" name="speed">
+                  <option value="0.85">0.85× · measured</option>
+                  <option selected value="1">1.0× · natural</option>
+                  <option value="1.15">1.15× · brisk</option>
+                </select>
+              </div>
+            </div>
+            <div id="direction-row" hidden>
+              <label for="prompt">Visual direction</label
+              ><input
+                id="prompt"
+                name="prompt"
+                maxlength="2000"
+                placeholder="An indigo river under a rising moon"
+              />
+              <details class="model">
+                <summary>Use a local AI illustrator</summary>
+                <label for="illustrator_model">Installed Ollama model</label
+                ><input
+                  id="illustrator_model"
+                  placeholder="e.g. qwen2.5:0.5b"
+                />
+                <p class="hint">
+                  Leave blank to use the built-in illustrated scenes.
+                </p>
+              </details>
+            </div>
+            <div class="switches">
+              <label
+                ><input id="music" type="checkbox" checked /> Original
+                instrumental score</label
+              ><label
+                ><input id="captions" type="checkbox" /> Burn in
+                subtitles</label
+              >
+            </div>
+            <button id="submit" class="render" type="submit">
+              <span id="render-label">Render film</span
+              ><span aria-hidden="true">↗</span>
+            </button>
+            <p class="hint">
+              Exports an MP4 and timed subtitles. The first narration downloads
+              121 MB of open voice files.
+            </p>
+            <div id="feedback" role="status" aria-live="polite"></div>
+            <progress id="progress" max="1" value="0" hidden></progress>
+            <div id="downloads" hidden>
+              <a id="download-film" class="main-download">Download MP4 ↓</a>
+              <div>
+                <a id="download-captions">Subtitles</a
+                ><a id="download-description">YouTube credits</a
+                ><a id="download-receipt">Production details</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </form>
+    </main>
+    <footer>
+      <span>Hermetica Video Studio</span>
+      <details>
+        <summary>Sample &amp; licences</summary>
+        <p>
+          Original story, illustrations and score by Hermetica Holdings. Sample
+          archive footage by ESO/B. Tafreshi, CC BY 4.0. Museum photographs from
+          The Met Open Access, CC0. Your uploads stay on this computer.
+          <a
+            href="https://github.com/Hermetica-Holdings/hermetica-video-studio/blob/main/MEDIA.md"
+            target="_blank"
+            rel="noreferrer"
+            >Full credits ↗</a
+          > ·
+          <a
+            href="https://github.com/Hermetica-Holdings/hermetica-video-studio/releases/download/v0.1.0/Every-God-Needs-a-Human.mp4"
+            target="_blank"
+            rel="noreferrer"
+            >Download the full example (3:27)</a
+          >
+        </p>
+      </details>
+    </footer>
+  </body>
+</html>
