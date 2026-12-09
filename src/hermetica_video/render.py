@@ -363,6 +363,39 @@ def render(project, media, output, progress=lambda *_: None, *, synthesizer=None
         work = scratch / "frames"
         work.mkdir()
         shutil.copytree(ASSETS / "fonts", work / "fonts")
+        photos = [item for item in uploads if item["kind"] == "photo"]
+        if project.photo_motion != "camera" and photos:
+            from .motion import animate_photo
+
+            clip_quality = "1080p" if project.quality == "2160p" else project.quality
+            for index, item in enumerate(photos):
+                clip = work / (item["id"] + "-animated.mp4")
+
+                def report_motion(message, fraction, position=index):
+                    progress(
+                        f"Photo {position + 1} of {len(photos)} · {message}",
+                        0.25 * (position + fraction) / len(photos),
+                    )
+
+                animate_photo(
+                    item["file"],
+                    clip,
+                    mode=project.photo_motion,
+                    quality=clip_quality,
+                    progress=report_motion,
+                )
+                item.update(
+                    file=clip,
+                    kind="video",
+                    original_kind="photo",
+                    motion=project.photo_motion,
+                    clip_sha256=digest(clip),
+                )
+            previous_progress = progress
+
+            def progress(message, fraction):
+                previous_progress(message, 0.25 + 0.75 * fraction)
+
         progress("Preparing local narration", 0.01)
         timings, seconds = narrate(project, work / "voice.wav", progress, synthesizer)
         shots = storyboard(project, timings, seconds, uploads)
@@ -483,6 +516,7 @@ def render(project, media, output, progress=lambda *_: None, *, synthesizer=None
             "voice": project.voice,
             "speed": project.speed,
             "style": project.style,
+            "photo_motion": project.photo_motion,
             "words": len(project.script.split()),
             "timings": timings,
             "shots": [

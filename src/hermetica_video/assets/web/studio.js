@@ -9,6 +9,7 @@ const fields = [
   "style",
   "prompt",
   "illustrator_model",
+  "photo_motion",
 ];
 const store = {
   get(key) {
@@ -36,6 +37,21 @@ function count() {
     ? "Estimated " + Math.floor(seconds / 60) + "m " + (seconds % 60) + "s"
     : "";
   el("direction-row").hidden = el("style").value !== "illustrated";
+  const photos = files.some(
+    (f) =>
+      !f.type.startsWith("video/") && !/\.(mp4|mov|m4v|webm)$/i.test(f.name),
+  );
+  el("photo-motion-row").hidden = !photos;
+  el("film-motion-note").textContent =
+    {
+      camera: "",
+      portrait:
+        "Each photo needs a clear face. The first portrait render downloads 538 MB of open models.",
+      water:
+        "Water moves below 55% of each photo. Use Animate a photo to set an individual waterline.",
+      brush:
+        "The centre of each photo gently sways. Use Animate a photo to draw your own motion arrow.",
+    }[el("photo_motion").value] || "";
 }
 function save() {
   store.set(
@@ -129,6 +145,7 @@ function redrawFiles() {
     });
     list.append(li);
   });
+  count();
 }
 function add(items) {
   const incoming = Array.from(items);

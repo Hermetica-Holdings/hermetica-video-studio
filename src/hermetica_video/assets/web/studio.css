@@ -61,6 +61,67 @@ button:disabled {
 [hidden] {
   display: none !important;
 }
+.studio-tools {
+  display: flex;
+  gap: 22px;
+  margin: 0 0 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.studio-tools a {
+  padding: 8px 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.studio-tools a[aria-current] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+#motion-form {
+  align-items: start;
+}
+#motion-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #171b17;
+}
+#waterline,
+#brush-radius {
+  width: 100%;
+  accent-color: var(--accent);
+}
+#waterline-value,
+#brush-size {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+#motion-canvas.brushing {
+  touch-action: none;
+  cursor: crosshair;
+}
+#motion-feedback:not(:empty) {
+  margin: 10px 0;
+  font-size: 13px;
+}
+#motion-progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+#motion-to-film {
+  margin-top: 16px;
+}
+#make-animation {
+  margin-top: 18px;
+}
+#motion-drop strong {
+  overflow-wrap: anywhere;
+}
+#motion-result .main-download {
+  margin-top: 0;
+}
 .mast {
   min-height: 72px;
   border-bottom: 1px solid var(--rule);

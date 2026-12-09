@@ -1,16 +1,14 @@
 """Verify the local voice files and synthesize the entire script on CPU."""
 
-import hashlib
 import os
 import wave
 from functools import lru_cache
 from pathlib import Path
-from tempfile import NamedTemporaryFile
-from urllib.request import Request, urlopen
 
 import numpy as np
 
-from .project import digest, lines
+from .project import lines
+from .weights import cache_dir, verified_file
 
 RELEASE = (
     "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
@@ -28,52 +26,17 @@ FILES = {
 RATE = 24000
 
 
-def cache_dir():
-    return Path(
-        os.environ.get(
-            "HERMETICA_VIDEO_MODELS", Path.home() / ".cache/hermetica-video/models"
-        )
-    )
-
-
 def ensure_models(folder=None, progress=lambda *args: None):
     folder = Path(folder or cache_dir())
-    folder.mkdir(parents=True, exist_ok=True)
     for name, (size, checksum) in FILES.items():
-        target = folder / name
-        if (
-            target.is_file()
-            and target.stat().st_size == size
-            and digest(target) == checksum
-        ):
-            continue
-        progress(f"Downloading and verifying the local voice file {name}", 0.02)
-        temp = None
-        try:
-            with NamedTemporaryFile(dir=folder, delete=False) as out:
-                temp = Path(out.name)
-                with urlopen(
-                    Request(
-                        RELEASE + name,
-                        headers={"User-Agent": "Hermetica-Video-Studio/0.1"},
-                    ),
-                    timeout=90,
-                ) as response:
-                    hasher, count = hashlib.sha256(), 0
-                    while block := response.read(1024 * 1024):
-                        count += len(block)
-                        if count > size:
-                            raise ValueError("Unexpected size for the voice model.")
-                        out.write(block)
-                        hasher.update(block)
-            if count != size or hasher.hexdigest() != checksum:
-                raise ValueError(
-                    "The voice model checksum did not match. Retry the download."
-                )
-            os.replace(temp, target)
-        finally:
-            if temp is not None:
-                temp.unlink(missing_ok=True)
+        verified_file(
+            folder,
+            name,
+            size,
+            checksum,
+            RELEASE + name,
+            lambda msg: progress(msg, 0.02),
+        )
     return folder
 
 

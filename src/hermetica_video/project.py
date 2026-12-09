@@ -6,6 +6,10 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from pillow_heif import register_heif_opener
+
+register_heif_opener()
+
 ASSETS = Path(__file__).parent / "assets"
 SIZES = {
     "preview": (854, 480),
@@ -27,6 +31,12 @@ STYLES = {
 PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".heic", ".heif"}
 VIDEO_TYPES = {".mp4", ".mov", ".m4v", ".webm"}
 FPS = 24
+PHOTO_MOTION = {
+    "camera": "Camera zoom",
+    "portrait": "Portrait · turn and blink",
+    "water": "Water · rippling surface",
+    "brush": "Motion brush · move an area",
+}
 
 
 @dataclass(frozen=True)
@@ -41,8 +51,11 @@ class Project:
     captions: bool = False
     prompt: str = ""
     illustrator_model: str = ""
+    photo_motion: str = "camera"
 
     def validate(self):
+        if self.photo_motion not in PHOTO_MOTION:
+            raise ValueError("Choose a listed photo motion.")
         if not self.title.strip() or len(self.title) > 180:
             raise ValueError("Give the film a title of 1 to 180 characters.")
         if not self.script.strip() or not any(ch.isalnum() for ch in self.script):

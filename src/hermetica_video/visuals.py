@@ -7,11 +7,8 @@ import re
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
-from pillow_heif import register_heif_opener
 
 from .project import ASSETS
-
-register_heif_opener()
 
 THEMES = {
     "river": {
